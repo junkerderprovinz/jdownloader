@@ -50,9 +50,24 @@ ProgressBar.selectionForeground = @@ACCENT_FG@@
 ProgressBar.background          = #262626
 ProgressBar.selectionBackground = #f4f4f4
 
-# Selection stays neutral so text reads at any accent.
+# Row and list selection stays neutral so text reads at any accent.
 @selectionBackground = #525252
 @selectionForeground = #f4f4f4
+
+# Selected text takes the accent. The inline rename editor sits on a selected row, which
+# already has the neutral selection grey, so a grey text selection would vanish there.
+TextField.selectionBackground          = @@ACCENT@@
+TextField.selectionForeground          = @@ACCENT_FG@@
+FormattedTextField.selectionBackground = @@ACCENT@@
+FormattedTextField.selectionForeground = @@ACCENT_FG@@
+PasswordField.selectionBackground      = @@ACCENT@@
+PasswordField.selectionForeground      = @@ACCENT_FG@@
+TextArea.selectionBackground           = @@ACCENT@@
+TextArea.selectionForeground           = @@ACCENT_FG@@
+TextPane.selectionBackground           = @@ACCENT@@
+TextPane.selectionForeground           = @@ACCENT_FG@@
+EditorPane.selectionBackground         = @@ACCENT@@
+EditorPane.selectionForeground         = @@ACCENT_FG@@
 
 # Borderless. Fields always draw a 1px FlatBorder; borderWidth 0 removes it and keeps padding
 # and arc, and the border colour matches the fill so no hairline is left.

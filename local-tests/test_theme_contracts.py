@@ -565,3 +565,45 @@ def test_account_bar_stays_hidden_unless_the_switch_shows_it():
     src = agent_source()
     assert "Appearance.accountBarShown" in method_text(src, "static void hideAccountBar()")
     assert '"accountbar"' in method_text(src, "private static void addRowsTo(")
+
+
+def _properties(name: str, accent: str = "#ffee00") -> dict[str, str]:
+    path = ROOT / "rootfs" / "opt" / "JDownloader" / "flatlaf-defaults" / name
+    text = path.read_text(encoding="utf-8").replace("@@ACCENT@@", accent).replace("@@ACCENT_FG@@", "#161616")
+    props = {}
+    for line in text.splitlines():
+        if line.strip() and not line.lstrip().startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            props[key.strip()] = value.strip()
+    return props
+
+
+def _row_selection(branch: str) -> str:
+    value = re.search(r'"colorfortableselectedrowsbackground":\s*"#ff([0-9a-fA-F]{6})"', branch).group(1)
+    return "#" + value.lower()
+
+
+def _theme_branches() -> dict[str, str]:
+    sh = THEME_SH.read_text(encoding="utf-8")
+    dark = sh.split('if [ "${LAF}" = "FLATLAF_DARK" ]; then')[1].split("\nelif ")[0]
+    light = sh.split('elif [ "${LAF}" = "FLATLAF_LIGHT" ] && [ "${HL}" = "1" ]; then')[1].split("\nelif ")[0]
+    return {"dark": dark, "light": light}
+
+
+@pytest.mark.parametrize(
+    "properties,branch",
+    [
+        ("FlatDarkLaf.properties", "dark"),
+        ("highlighter.properties.tmpl", "dark"),
+        ("highlighter-light.properties.tmpl", "light"),
+    ],
+)
+@pytest.mark.parametrize("accent", ["#ffee00", "#0f62fe"])
+def test_text_selection_stands_out_on_a_selected_row(properties, branch, accent):
+    # The inline rename editor in the download list sits on the selected row.
+    props = _properties(properties, accent)
+    row = _row_selection(_theme_branches()[branch])
+    background = props.get("TextField.selectionBackground", props["@selectionBackground"]).lower()
+    foreground = props.get("TextField.selectionForeground", props["@selectionForeground"]).lower()
+    assert background != row
+    assert foreground != background
