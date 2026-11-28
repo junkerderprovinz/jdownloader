@@ -41,6 +41,13 @@ LABEL org.opencontainers.image.description="JDownloader 2 für Unraid: schlanke,
 LABEL org.opencontainers.image.source="https://github.com/junkerderprovinz/jdownloader"
 LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 LABEL org.opencontainers.image.vendor="junkerderprovinz"
+LABEL homepage.group="Downloads" \
+      homepage.name="JDownloader" \
+      homepage.icon="https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/jdownloader/icon.png" \
+      homepage.description="Download manager on a web desktop" \
+      glance.name="JDownloader" \
+      glance.icon="https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/jdownloader/icon.png" \
+      glance.description="Download manager on a web desktop"
 
 # TITLE feeds the PWA manifest and SELKIES_UI_TITLE the tab and sidebar title
 # of the Selkies client; this base needs both.
