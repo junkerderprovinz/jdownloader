@@ -75,8 +75,15 @@ ENV TITLE="JDownloader 2" \
 ENV SELKIES_USE_CSS_SCALING="true" \
     SELKIES_SCALING_DPI="96"
 
+# The upgrade takes the fixes Ubuntu and Docker have published since
+# LinuxServer built the base. Its edits to package config files such as
+# sudoers are kept, and xvfb is held because the base replaces its Xvfb with
+# a patched build that an upgraded package would overwrite.
 RUN set -eux; \
     apt-get update; \
+    apt-mark hold xvfb; \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         # A full JRE, since the JD GUI needs AWT and Swing
         openjdk-21-jre \
