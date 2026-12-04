@@ -14,7 +14,7 @@ ARG BASE_TAG=ubunturesolute@sha256:d4ae325a438128738bfb058ef4f8e9b08ff11233e4509
 # It also enforces the dark chrome and guards two AppWork/jsyntaxpane NPEs that fire
 # under FlatLaf and break the Event Scripter editor; those bytecode guards need ASM,
 # shaded into the agent jar.
-FROM eclipse-temurin:25.0.5_8-jdk@sha256:884a2f8692cc1e2c7e21f95914adf0ae0eafee9a7eb663a12169cc44468256ec AS agent-builder
+FROM eclipse-temurin:25.0.5.1_2-jdk@sha256:eb239215d8ac266fa3bee3a79b24274dcfb53ce7e762d24d2147685435b1aaec AS agent-builder
 WORKDIR /build
 # ASM (BSD-3-Clause) is pinned and checked against its SHA-256, so a swapped
 # artifact fails the build.
