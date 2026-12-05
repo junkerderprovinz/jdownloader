@@ -1,0 +1,4 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Holds nothing itself. The work happens in finish when the container stops.
+exec sleep infinity

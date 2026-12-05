@@ -1,0 +1,34 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# JDownloader writes its settings (hidden columns, sort order, widths, link list) to
+# cfg/*.json only in its JVM shutdown hook, not on change. The JVM runs inside the
+# Selkies session, outside s6's supervision, so on `docker stop` or restart it would
+# be killed before saving. This service depends on svc-selkies, so s6 takes it down
+# first, while the session is still up: the finish sends SIGTERM to the JVM and waits
+# for the hook, and S6_*_GRACETIME in the Dockerfile keeps s6 from killing it first.
+#
+# The launch loop is stopped with pkill rather than a shutdown flag, because a flag
+# checked by autostart races with this script and can keep JD from launching at all.
+
+# The autostart loop goes first: s6 does not supervise it, it outlives the JVM and it
+# would relaunch JD mid-shutdown. The Selkies window manager runs it as
+# `sh /config/.config/openbox/autostart`, and its background watchers share that
+# command line, so one match stops them all.
+pkill -f 'openbox/autostart' 2>/dev/null || true
+
+pids="$(pgrep -f 'JDownloader\.jar' || true)"
+if [ -n "${pids}" ]; then
+    # shellcheck disable=SC2086
+    kill -TERM ${pids} 2>/dev/null || true
+    i=0
+    while [ "${i}" -lt 120 ]; do
+        still=""
+        for p in ${pids}; do
+            kill -0 "${p}" 2>/dev/null && still="yes"
+        done
+        [ -z "${still}" ] && break
+        sleep 0.2
+        i=$((i + 1))
+    done
+fi
+exit 0

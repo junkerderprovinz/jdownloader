@@ -7,7 +7,7 @@
 # The Selkies base breaks compatibility between flavors, so the flavor is pinned.
 # ubunturesolute is Ubuntu 26.04 with Selkies 2.0.
 # renovate: datasource=docker depName=ghcr.io/linuxserver/baseimage-selkies
-ARG BASE_TAG=ubunturesolute@sha256:d4ae325a438128738bfb058ef4f8e9b08ff11233e450944c40c6de23d317b7c7
+ARG BASE_TAG=ubunturesolute@sha256:0875db2b19baa803ea53826a3d30ea34787b410ba21e8734a0de4467b697aa1f
 
 # The agent clicks through the first-run and update installer dialogs, which JD
 # forces whenever the GUI is visible (UpdateController) and no config can suppress.
@@ -54,17 +54,26 @@ LABEL homepage.group="Downloads" \
 #
 # Selkies turns basic auth on by default and will not start without a password,
 # so SELKIES_ENABLE_BASIC_AUTH=false keeps a container without one free of a
-# login. Selkies listens on localhost only, so a real CUSTOM_USER/PASSWORD is
-# enforced by nginx, the one reachable entry point.
+# login. Selkies still asks for HTTP basic auth once a real CUSTOM_USER/PASSWORD
+# is set.
 #
 # Unlike the sibling Selkies images, RESTART_APP stays unset: autostart
 # supervises JD itself, with a fast-exit counter, a capped backoff and a pause
-# while JD relaunches for an update, so the base watchdog would race it for the
-# same process. PIXELFLUX_WAYLAND stays unset because JD's window and agent
-# handling is built on X11.
+# while JD relaunches for an update, so a restart by the window manager would
+# race it for the same process. PIXELFLUX_WAYLAND stays unset because JD's
+# window and agent handling is built on X11.
+#
+# JD needs no title bar, so the window manager adds none. The container runs JD
+# alone, so SELKIES_SESSION_SWITCH takes the switch to the Selkies desktop out
+# of the window menus. SELKIES_APP_LOGS keeps the autostart's output, the launch
+# loop and the READY banner, in the container log, where the base would discard
+# it and the CI smoke test could not see it.
 ENV TITLE="JDownloader 2" \
     SELKIES_UI_TITLE="JDownloader 2" \
-    SELKIES_ENABLE_BASIC_AUTH="false"
+    SELKIES_ENABLE_BASIC_AUTH="false" \
+    SELKIES_WM_DECORATIONS="false" \
+    SELKIES_SESSION_SWITCH="false" \
+    SELKIES_APP_LOGS="true"
 
 # Swing takes its scale once, when the JVM starts, and cannot follow the DPI
 # Selkies hands each browser, so a HiDPI browser streaming in physical pixels
@@ -77,11 +86,9 @@ ENV SELKIES_USE_CSS_SCALING="true" \
 
 # The upgrade takes the fixes Ubuntu and Docker have published since
 # LinuxServer built the base. Its edits to package config files such as
-# sudoers are kept, and xvfb is held because the base replaces its Xvfb with
-# a patched build that an upgraded package would overwrite.
+# sudoers are kept.
 RUN set -eux; \
     apt-get update; \
-    apt-mark hold xvfb; \
     DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
         -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -100,10 +107,8 @@ RUN set -eux; \
         fonts-liberation fonts-liberation2 \
         fonts-hack \
         locales coreutils \
-        # openbox-xdg-autostart needs PyXDG
-        python3-xdg \
         # Rounds the dialog window corners for jd-highlighter. The xrender backend
-        # works on the GPU-less Xvfb display, and /defaults/picom.conf turns off
+        # works on the GPU-less display, and /defaults/picom.conf turns off
         # everything that would compete with the Selkies encoder.
         picom; \
     # Build the font cache so Java finds the fonts on the first start
@@ -154,30 +159,24 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # Keeps an enabled Firefox from starting crash-reporter background tasks on the
-# GPU-less Xvfb display.
+# GPU-less display.
 ENV MOZ_CRASHREPORTER_DISABLE=1
 
 
-# The base serves the web client without a cache header, so browsers keep the
-# page for days and show a black "connecting" screen while the container is
-# stopped. no-cache makes every load ask the container first.
-RUN set -eux; \
-    conf=/defaults/default.conf; \
-    grep -q 'location SUBFOLDER {' "$conf"; \
-    sed -i 's|^\( *\)location SUBFOLDER {|&\n\1  add_header Cache-Control "no-cache" always;|' "$conf"
-
 COPY rootfs/ /
 
-# rootfs/ adds svc-xorg/dependencies.d/init-dpi so our oneshot settles the DPI
-# before Xvfb starts. If a base update renamed that service, the COPY above
-# would create svc-xorg as a directory with a dependency and no `type` file.
+# rootfs/ adds svc-selkies/dependencies.d/init-dpi so our oneshot settles the DPI
+# before the Selkies session starts, and svc-jdownloader-stop depends on
+# svc-selkies so it goes down first. If a base update renamed that service, the
+# COPY above would create svc-selkies as a directory with a dependency and no
+# `type` file.
 # s6-rc-compile would then abort in stage 2 and every container would exit at
 # boot while the build stays green, so the failure would only show up in users'
 # logs. Checking for the base's own `type` file makes it a build error instead.
 RUN set -eux; \
-    t=/etc/s6-overlay/s6-rc.d/svc-xorg/type; \
-    [ -f "$t" ] || { echo "ERROR: $t missing: the selkies base renamed or dropped svc-xorg; re-point rootfs/etc/s6-overlay/s6-rc.d/svc-xorg/dependencies.d/init-dpi at the new service"; exit 1; }; \
-    echo "jdownloader: dpi oneshot ordered before svc-xorg"
+    t=/etc/s6-overlay/s6-rc.d/svc-selkies/type; \
+    [ -f "$t" ] || { echo "ERROR: $t missing: the selkies base renamed or dropped svc-selkies; re-point the init-dpi and svc-jdownloader-stop dependencies at the new service"; exit 1; }; \
+    echo "jdownloader: dpi oneshot and stop service ordered around svc-selkies"
 
 # The banner's source is .github/assets/banner-raw.txt. tr strips the Windows CRs
 # and is byte-safe for the block characters.
@@ -219,14 +218,14 @@ RUN chmod +x \
     /usr/local/bin/print-banner.sh \
     /etc/cont-init.d/10-jdownloader-setup \
     /etc/s6-overlay/s6-rc.d/init-jdownloader/run \
-    /etc/s6-overlay/s6-rc.d/svc-de/finish \
-    /defaults/autostart \
-    /defaults/startwm.sh
+    /etc/s6-overlay/s6-rc.d/svc-jdownloader-stop/run \
+    /etc/s6-overlay/s6-rc.d/svc-jdownloader-stop/finish \
+    /defaults/autostart
 
-# init-nginx copies /usr/share/selkies/www/icon.png to favicon.ico and icon.png in
-# the served web root on every start and builds the PWA manifest around ${TITLE},
-# so replacing that one PNG brands the whole web UI. The check fails the build if
-# the base moves the file, so CI and the weekly rebuild catch it.
+# init-selkies-config hands /usr/share/selkies/www/icon.png to Selkies as
+# SELKIES_UI_ICON on every start, so replacing that one PNG brands the whole web
+# UI. The check fails the build if the base moves the file, so CI and the weekly
+# rebuild catch it.
 COPY .github/assets/icon.png /usr/local/share/jdownloader-icon.png
 RUN set -eux; \
     dst=/usr/share/selkies/www/icon.png; \
@@ -236,7 +235,8 @@ RUN set -eux; \
 
 # JD writes its settings only in its JVM shutdown hook, which needs longer than
 # s6's default grace time of 3 s; cut short, it loses settings such as hidden
-# columns. svc-de's finish script sends SIGTERM to the JVM and waits for it.
+# columns. svc-jdownloader-stop's finish script sends SIGTERM to the JVM and
+# waits for it.
 ENV S6_KILL_GRACETIME=30000 \
     S6_SERVICES_GRACETIME=30000
 

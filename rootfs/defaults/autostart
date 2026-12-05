@@ -1,5 +1,5 @@
 #!/bin/sh
-# Openbox runs this with /bin/sh, so no bash syntax.
+# The Selkies window manager runs this with /bin/sh, so no bash syntax.
 # Launches JDownloader in a loop. The first start bootstraps and installs JD2, which
 # needs a live DISPLAY; a self-update (SmartRlyExitRequest), a normal exit or a crash
 # all end in a restart.
@@ -9,8 +9,8 @@ export LANGUAGE="${LANGUAGE:-en_US:en}"
 export LC_ALL="${LC_ALL:-en_US.UTF-8}"
 
 # cont-init writes BROWSER and XDG_CURRENT_DESKTOP into the s6 container environment,
-# but svc-de, which launches this JVM, does not depend on that oneshot, so on some
-# boots the session starts before the write and JD has no browser handler (AppWork
+# and the session that launches this JVM is not ordered after that write, so on some
+# boots it starts first and JD has no browser handler (AppWork
 # "Unsupported OpenBrowser"). Deriving them here, in the JVM's direct parent, makes
 # sure they are inherited. The /config sentinel covers a recreate that dropped
 # JD_ENABLE_BROWSER.
@@ -768,8 +768,8 @@ while true; do
     fi
     # JD Highlighter rounds the dialog window corners through picom. Java's setShape cannot
     # anti-alias top-level windows and X-SHAPE leaves jagged edges, so a compositor with the
-    # xrender backend is the only way on the GPU-less Xvfb display. /defaults/picom.conf turns
-    # off everything that would compete with the Selkies encoder; svc-de's finish script reaps it.
+    # xrender backend is the only way on the GPU-less display. /defaults/picom.conf turns off
+    # everything that would compete with the Selkies encoder, and it ends with the session.
     case "${JD_THEME}" in
         jd-highlighter-*)
             if command -v picom >/dev/null 2>&1 && ! pgrep -x picom >/dev/null 2>&1; then
