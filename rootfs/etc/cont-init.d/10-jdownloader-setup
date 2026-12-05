@@ -1,6 +1,6 @@
 #!/usr/bin/with-contenv bash
 # shellcheck shell=bash
-# Runs synchronously before any service, Selkies and openbox included.
+# Runs synchronously before any service, Selkies included.
 
 log() { echo "[jdownloader-setup] $*"; }
 
@@ -16,14 +16,12 @@ export JD_THEME
 printf '%s' "${JD_THEME}" > /run/s6/container_environment/JD_THEME
 log "JD_THEME=${JD_THEME}"
 
-# Copied on every start so openbox never reads a stale autostart.
+# Copied on every start so the window manager never runs a stale autostart. On X11 the
+# Selkies window manager looks for it in the openbox folder first.
 mkdir -p "${CONFIG_HOME}/openbox"
 cp -f /defaults/autostart "${CONFIG_HOME}/openbox/autostart"
 chmod 0755 "${CONFIG_HOME}/openbox/autostart"
 log "autostart synced from /defaults/autostart"
-
-# The openbox rc.xml window rules live in the init-jdownloader oneshot, because the
-# Selkies base restores rc.xml from its .bak after this stage on every start.
 
 mkdir -p "${JD_CFG}"
 
