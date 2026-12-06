@@ -48,7 +48,8 @@ def is_classic_theme(theme: str | None) -> bool:
 
 
 def resolve_jd_theme(theme: str | None) -> dict:
-    """Map JD_THEME to LAF expectation. Accepts any casing of JDDEFAULT."""
+    """Map JD_THEME to LAF expectation and the window frames' color scheme. Accepts any
+    casing of JDDEFAULT."""
     t = normalize_theme(theme)
     if t == "jddefault":
         return {
@@ -56,6 +57,7 @@ def resolve_jd_theme(theme: str | None) -> dict:
             "expect_laf": "",
             "expect_classic": "1",
             "is_classic": True,
+            "color_scheme": "light",
         }
     if t in ("light", "jd_plain", "jd-highlighter-light"):
         return {
@@ -63,6 +65,7 @@ def resolve_jd_theme(theme: str | None) -> dict:
             "expect_laf": "flatlight",
             "expect_classic": "0",
             "is_classic": False,
+            "color_scheme": "light",
         }
     if "dark" in t:
         return {
@@ -70,12 +73,14 @@ def resolve_jd_theme(theme: str | None) -> dict:
             "expect_laf": "flatdark",
             "expect_classic": "0",
             "is_classic": False,
+            "color_scheme": "dark",
         }
     return {
         "laf": "FLATLAF_DARK",
         "expect_laf": "flatdark",
         "expect_classic": "0",
         "is_classic": False,
+        "color_scheme": "dark",
     }
 
 

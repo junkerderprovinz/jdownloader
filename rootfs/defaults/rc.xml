@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The main window fills the screen without a title bar. Dialogs keep theirs, so they
+     can be moved and resized when JD sizes one too small for its buttons. -->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <applications>
+    <application type="normal">
+      <decor>no</decor>
+    </application>
+  </applications>
+</openbox_config>
