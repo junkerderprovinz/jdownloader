@@ -63,15 +63,15 @@ LABEL homepage.group="Downloads" \
 # race it for the same process. PIXELFLUX_WAYLAND stays unset because JD's
 # window and agent handling is built on X11.
 #
-# JD needs no title bar, so the window manager adds none. The container runs JD
-# alone, so SELKIES_SESSION_SWITCH takes the switch to the Selkies desktop out
-# of the window menus. SELKIES_APP_LOGS keeps the autostart's output, the launch
-# loop and the READY banner, in the container log, where the base would discard
-# it and the CI smoke test could not see it.
+# The window manager frames dialogs, so they can be moved and resized, while
+# /defaults/rc.xml keeps the title bar off the main window. The container runs
+# JD alone, so SELKIES_SESSION_SWITCH takes the switch to the Selkies desktop
+# out of the window menus. SELKIES_APP_LOGS keeps the autostart's output, the
+# launch loop and the READY banner, in the container log, where the base would
+# discard it and the CI smoke test could not see it.
 ENV TITLE="JDownloader 2" \
     SELKIES_UI_TITLE="JDownloader 2" \
     SELKIES_ENABLE_BASIC_AUTH="false" \
-    SELKIES_WM_DECORATIONS="false" \
     SELKIES_SESSION_SWITCH="false" \
     SELKIES_APP_LOGS="true"
 

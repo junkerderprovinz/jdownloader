@@ -208,8 +208,8 @@ d = {
     # toggles
     "tablealternaterowhighlightenabled":          False,  # uniform rows, no stripes
     "textantialiasenabled":                       True,
-    # Openbox already runs JD undecorated and maximised; without this FlatLaf paints
-    # its own title bar inside the frame.
+    # The window manager frames the dialogs and keeps the maximised main window bare;
+    # without this FlatLaf paints a second title bar of its own inside each window.
     "windowdecorationenabled":                    False,
 }
 os.makedirs(os.path.dirname(path), exist_ok=True)

@@ -607,3 +607,34 @@ def test_text_selection_stands_out_on_a_selected_row(properties, branch, accent)
     foreground = props.get("TextField.selectionForeground", props["@selectionForeground"]).lower()
     assert background != row
     assert foreground != background
+
+
+@pytest.mark.parametrize(
+    "theme,scheme",
+    [
+        ("Dark", "dark"),
+        ("plain-dark", "dark"),
+        ("jd-highlighter-dark", "dark"),
+        ("Light", "light"),
+        ("JD_Plain", "light"),
+        ("jd-highlighter-light", "light"),
+        ("JDDEFAULT", "light"),
+    ],
+)
+def test_window_frames_follow_the_theme_brightness(theme, scheme):
+    assert h.resolve_jd_theme(theme)["color_scheme"] == scheme
+
+
+def test_dialogs_get_a_frame_and_the_main_window_none():
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert 'SELKIES_WM_DECORATIONS="false"' not in dockerfile
+    rc = (ROOT / "rootfs" / "defaults" / "rc.xml").read_text(encoding="utf-8")
+    assert re.search(r'<application type="normal">\s*<decor>no</decor>\s*</application>', rc)
+    setup = SETUP.read_text(encoding="utf-8")
+    assert re.search(r'cp -f /defaults/rc\.xml "\$\{CONFIG_HOME\}/openbox/rc\.xml"', setup)
+
+
+def test_a_color_scheme_the_user_set_is_kept():
+    setup = SETUP.read_text(encoding="utf-8")
+    assert re.search(r'if \[\[ -z "\$\{SELKIES_COLOR_SCHEME:-\}" \]\]', setup)
+    assert "/run/s6/container_environment/SELKIES_COLOR_SCHEME" in setup

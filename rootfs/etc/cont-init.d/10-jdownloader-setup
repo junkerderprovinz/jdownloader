@@ -16,12 +16,21 @@ export JD_THEME
 printf '%s' "${JD_THEME}" > /run/s6/container_environment/JD_THEME
 log "JD_THEME=${JD_THEME}"
 
-# Copied on every start so the window manager never runs a stale autostart. On X11 the
-# Selkies window manager looks for it in the openbox folder first.
+# The window manager draws the dialogs' title bars in the session's color scheme, so a
+# dark JD theme gets dark frames. A scheme set on the container wins.
+if [[ -z "${SELKIES_COLOR_SCHEME:-}" ]]; then
+    SELKIES_COLOR_SCHEME="$(python3 /usr/local/bin/jdownloader-laf-helpers.py resolve "${JD_THEME}" | awk -F= '/^color_scheme=/{print $2; exit}')"
+    printf '%s' "${SELKIES_COLOR_SCHEME}" > /run/s6/container_environment/SELKIES_COLOR_SCHEME
+    log "window frames follow the theme: SELKIES_COLOR_SCHEME=${SELKIES_COLOR_SCHEME}"
+fi
+
+# Copied on every start so the window manager never runs a stale autostart or window
+# rules. On X11 the Selkies window manager looks for both in the openbox folder first.
 mkdir -p "${CONFIG_HOME}/openbox"
 cp -f /defaults/autostart "${CONFIG_HOME}/openbox/autostart"
 chmod 0755 "${CONFIG_HOME}/openbox/autostart"
-log "autostart synced from /defaults/autostart"
+cp -f /defaults/rc.xml "${CONFIG_HOME}/openbox/rc.xml"
+log "autostart and rc.xml synced from /defaults"
 
 mkdir -p "${JD_CFG}"
 
