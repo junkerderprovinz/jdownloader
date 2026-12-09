@@ -14,3 +14,6 @@ export PATH="$JAVA_HOME/bin:$PATH"
 mkdir -p "$OUT/classes"
 javac -cp "$ASM" -d "$OUT/classes" "$ROOT/local-tests/java/GetDisabledIconPatchTest.java"
 java -cp "$OUT/classes:$ASM" GetDisabledIconPatchTest
+javac -nowarn --release 21 -cp "$ASM" -d "$OUT/classes" \
+  $(find "$ROOT/agent/src" -name '*.java') "$ROOT/local-tests/java/HighlighterPassEventsTest.java"
+java -Djava.awt.headless=true -cp "$OUT/classes:$ASM" HighlighterPassEventsTest
