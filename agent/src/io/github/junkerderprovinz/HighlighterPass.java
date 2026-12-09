@@ -1,10 +1,13 @@
 package io.github.junkerderprovinz;
 
 import java.awt.AWTEvent;
+import java.awt.Component;
 import java.awt.Toolkit;
 import java.awt.event.ComponentEvent;
+import java.awt.event.HierarchyEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import javax.swing.CellRendererPane;
 import javax.swing.UIManager;
 
 /** Runs the jd-highlighter steps, the walks over the whole component tree only when something changed. */
@@ -128,7 +131,11 @@ final class HighlighterPass {
 
     // Scrolling moves components and the pointer enters and leaves them all the time, which changes
     // nothing the steps style. A finished click or key press can, through a toggle or a column menu.
+    // Tables that share a renderer move it between their renderer panes on every paint, and a pass
+    // repaints, so counting those events would keep the pass running back to back.
     private static boolean marksChange(AWTEvent e) {
+        if (e.getSource() instanceof Component && inRendererPane((Component) e.getSource())) return false;
+        if (e instanceof HierarchyEvent && inRendererPane(((HierarchyEvent) e).getChangedParent())) return false;
         switch (e.getID()) {
             case ComponentEvent.COMPONENT_MOVED:
             case MouseEvent.MOUSE_ENTERED:
@@ -141,6 +148,11 @@ final class HighlighterPass {
             default:
                 return true;
         }
+    }
+
+    private static boolean inRendererPane(Component c) {
+        for (; c != null; c = c.getParent()) if (c instanceof CellRendererPane) return true;
+        return false;
     }
 
     /** Average cost of each step since the last report, most expensive first, and resets the counters. */
