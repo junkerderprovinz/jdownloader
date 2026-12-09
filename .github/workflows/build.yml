@@ -8,6 +8,9 @@ name: Build & Push
 #
 # The weekly cron and a manual workflow_dispatch rebuild the newest release
 # without the layer cache, so its tags and latest pick up base image updates.
+# When every commit since the newest release came from a Renovate pull request,
+# a push to main moves latest too and those rebuilds build main. A change of our
+# own waits on edge for the next release.
 
 on:
   push:
@@ -24,10 +27,18 @@ env:
   IMAGE_NAME: jdownloader
 
 jobs:
-  # Rebuilds refresh the newest release, which is what people run, not the
-  # tip of main.
+  state:
+    if: github.event_name != 'pull_request' && github.ref_type != 'tag'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/release-state.yml@59ddd6f5a35ac6f4a3e623b1a0b2263b8158b191 # main
+
+  # Rebuilds refresh the newest release, which is what people run, unless main
+  # has moved on by Renovate commits alone and latest already carries it.
   release:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: state
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.state.outputs.components-only != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -46,7 +57,7 @@ jobs:
           echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" >> "$GITHUB_OUTPUT"
 
   build:
-    needs: release
+    needs: [state, release]
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
@@ -83,31 +94,33 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Is the tag being built the newest release in this repo?
-      #
-      # `latest` moves only for a tag build (see the metadata block below), and
-      # only for the highest version. Both halves are needed and they guard
-      # different accidents: gating on tags stops an unreleased merge from
-      # reaching everybody who pulls `latest`, and gating on "newest" stops a
-      # re-cut of an older version from dragging `latest` backwards.
-      #
-      # checkout gives no tags by default, so they are fetched here rather than
-      # assumed. `sort -V` orders versions, not strings, so v4.10.0 beats v4.9.0.
-      - name: Is this the newest release tag?
-        id: newest
-        if: github.ref_type == 'tag'
+      # A tag build moves `latest` only for the highest version, so a re-cut of
+      # an older version cannot drag it backwards. checkout gives no tags by
+      # default, so they are fetched. `sort -V` orders versions, not strings, so
+      # v4.10.0 beats v4.9.0.
+      - name: Does this build move latest?
+        id: latest
+        env:
+          REBUILD_TAG: ${{ needs.release.outputs.tag }}
+          COMPONENTS_ONLY: ${{ needs.state.outputs.components-only }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          git fetch --tags --force --quiet
-          newest=$(git tag -l | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
-          echo "this tag: ${GITHUB_REF_NAME}"
-          echo "newest:   ${newest}"
-          if [ "$newest" = "${GITHUB_REF_NAME}" ]; then
-            echo "is_newest=true" >> "$GITHUB_OUTPUT"
-            echo "-> this build moves :latest"
-          else
-            echo "is_newest=false" >> "$GITHUB_OUTPUT"
-            echo "-> this build leaves :latest where it is"
+          set -euo pipefail
+          move=false
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            git fetch --tags --force --quiet
+            newest=$(git tag -l | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+            echo "this tag: ${GITHUB_REF_NAME}"
+            echo "newest:   ${newest}"
+            if [ "$newest" = "${GITHUB_REF_NAME}" ]; then
+              move=true
+            fi
+          elif [ -n "${REBUILD_TAG}" ]; then
+            move=true
+          elif [ "${GITHUB_REF}" = "refs/heads/${DEFAULT_BRANCH}" ] && [ "${COMPONENTS_ONLY}" = true ]; then
+            move=true
           fi
+          echo "move=${move}" >> "$GITHUB_OUTPUT"
 
       - name: Extract metadata
         id: meta
@@ -119,11 +132,10 @@ jobs:
           # The action adds latest to every semver tag unless the flavor turns that off.
           flavor: |
             latest=false
-          # `latest` is the newest released version and nothing else: a tag
-          # build sets it, and only when that tag is the newest release (see
-          # the step above), and so does a rebuild of the newest release.
-          # `edge` follows the tip of main, built and smoke-tested like
-          # everything else, for those who ask for it.
+          # `latest` is the newest released version, or main when only Renovate
+          # merges came after it (see the step above). `edge` follows the tip of
+          # main, built and smoke-tested like everything else, for those who ask
+          # for it.
           tags: |
             type=ref,event=branch,enable=${{ needs.release.outputs.tag == '' }}
             type=ref,event=pr
@@ -131,7 +143,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.tag }}
             type=semver,pattern={{major}},value=${{ needs.release.outputs.tag }}
             type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch && needs.release.outputs.tag == '' }}
-            type=raw,value=latest,enable=${{ (github.ref_type == 'tag' && steps.newest.outputs.is_newest == 'true') || needs.release.outputs.tag != '' }}
+            type=raw,value=latest,enable=${{ steps.latest.outputs.move == 'true' }}
             type=sha,format=short,enable=${{ needs.release.outputs.tag == '' }}
           # org.opencontainers.image.version carries the git ref (v4.7.0) like the
           # other own-image repos. Without this override the action derives it from
@@ -165,8 +177,8 @@ jobs:
           # could restore an older agent layer. Both builds do this so the smoke
           # test and the pushed image compile the same agent. A rebuild without the
           # cache compiles it anyway, and buildx refuses both flags together.
-          no-cache-filters: ${{ needs.release.outputs.tag == '' && 'agent-builder' || '' }}
-          no-cache: ${{ needs.release.outputs.tag != '' }}
+          no-cache-filters: ${{ github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' && 'agent-builder' || '' }}
+          no-cache: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
 
       - name: Smoke test (amd64 must boot and serve the WebUI)
         run: |
@@ -283,8 +295,8 @@ jobs:
           cache-to: type=gha,mode=max
           # See the smoke build above: force a fresh agent-builder compile so the shipped
           # agent never depends on a cached layer from another build.
-          no-cache-filters: ${{ needs.release.outputs.tag == '' && 'agent-builder' || '' }}
-          no-cache: ${{ needs.release.outputs.tag != '' }}
+          no-cache-filters: ${{ github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' && 'agent-builder' || '' }}
+          no-cache: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
 
       # Mirrors the GitHub README to the Docker Hub Overview with DOCKERHUB_TOKEN,
       # the access token the push uses. A token with read, write and delete scope
