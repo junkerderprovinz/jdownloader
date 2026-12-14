@@ -49,7 +49,10 @@
       "label": "Browser clipboard",
       "values": [
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "Syncs only in Chromium over HTTPS, otherwise a side panel box."
+        },
         "no"
       ]
     },

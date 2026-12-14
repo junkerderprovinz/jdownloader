@@ -143,7 +143,7 @@ The downloads in these pictures are Blender's open movies and two Linux images, 
 |---|:---:|:---:|:---:|
 | Web stack | **Selkies** | noVNC | n/a (headless) |
 | HW-accelerated rendering | ✅ | ❌ | ❌ |
-| Browser clipboard | ✅ | ⚠️ | ❌ |
+| Browser clipboard | ✅ | ⚠️ Syncs only in Chromium over HTTPS, otherwise a side panel box. | ❌ |
 | File upload via WebUI | ✅ | ❌ | ❌ |
 | Full dark UI (content too) | ✅ | ❌ | ❌ |
 | Ad-free by default | ✅ | ❌ | ❌ |
