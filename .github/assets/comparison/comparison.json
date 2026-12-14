@@ -1,0 +1,115 @@
+{
+  "repo": "junkerderprovinz/jdownloader",
+  "alt": "This JDownloader image next to the jlesage and jaymoulin images: hardware-accelerated rendering, browser clipboard, upload, a fully dark UI, no ads and multi-arch.",
+  "note": "",
+  "legend": {
+    "yes": "yes",
+    "partly": "partly",
+    "no": "no",
+    "unknown": "undocumented"
+  },
+  "programs": [
+    {
+      "name": "This image",
+      "self": true
+    },
+    {
+      "name": "jlesage"
+    },
+    {
+      "name": "jaymoulin"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Web stack",
+      "values": [
+        {
+          "text": "Selkies",
+          "md": "**Selkies**"
+        },
+        {
+          "text": "noVNC"
+        },
+        {
+          "text": "n/a",
+          "md": "n/a (headless)"
+        }
+      ]
+    },
+    {
+      "label": "HW-accelerated rendering",
+      "values": [
+        "yes",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Browser clipboard",
+      "values": [
+        "yes",
+        "partly",
+        "no"
+      ]
+    },
+    {
+      "label": "File upload via WebUI",
+      "values": [
+        "yes",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Full dark UI (content too)",
+      "values": [
+        "yes",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Ad-free by default",
+      "values": [
+        "yes",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Auto-install on first start",
+      "values": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Multi-arch",
+      "values": [
+        {
+          "mark": "yes",
+          "note": "amd64 + arm64",
+          "md": "amd64 + arm64"
+        },
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Base",
+      "values": [
+        {
+          "text": "LinuxServer/Selkies"
+        },
+        {
+          "text": "jlesage/Alpine"
+        },
+        {
+          "text": "Alpine"
+        }
+      ]
+    }
+  ]
+}

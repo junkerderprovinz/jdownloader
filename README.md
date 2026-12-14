@@ -131,6 +131,14 @@ The downloads in these pictures are Blender's open movies and two Linux images, 
 
 <p><a id="5-how-it-compares" href="#5-how-it-compares"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/5-how-it-compares-dark.svg"><img src=".github/assets/sections/5-how-it-compares.svg" alt="5. How it compares" width="100%"></picture></a></p>
 
+<!-- comparison-table: written by .github/assets/gen-comparison-table.mjs -->
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/comparison/comparison.svg" alt="This JDownloader image next to the jlesage and jaymoulin images: hardware-accelerated rendering, browser clipboard, upload, a fully dark UI, no ads and multi-arch." width="100%"></picture></p>
+
+
+
+<details>
+<summary>The table as text</summary>
+
 | | **This image** | jlesage | jaymoulin |
 |---|:---:|:---:|:---:|
 | Web stack | **Selkies** | noVNC | n/a (headless) |
@@ -142,6 +150,11 @@ The downloads in these pictures are Blender's open movies and two Linux images, 
 | Auto-install on first start | ✅ | ✅ | ✅ |
 | Multi-arch | ✅ amd64 + arm64 | ✅ | ✅ |
 | Base | LinuxServer/Selkies | jlesage/Alpine | Alpine |
+
+✅ yes · ⚠️ partly · ❌ no · ❓ undocumented.
+
+</details>
+<!-- /comparison-table -->
 
 <br>
 
