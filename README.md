@@ -95,35 +95,31 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 The downloads in these pictures are Blender's open movies and two Linux images, loaded in a test container.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-downloads.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-downloads-light.png" alt="JDownloader in dark mode with five packages of Blender films and Linux images, five downloads running and yellow progress bars" width="100%"></picture></p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-downloads.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-downloads-light.png" alt="JDownloader in dark mode with five packages of Blender films and Linux images, five downloads running and yellow progress bars" width="100%"></picture><br>
+  This is the full JDownloader 2 desktop app, right in your browser.
+</p>
 
-### Downloads, minus the ads
+<br><br>
 
-This is the full JDownloader 2 desktop app, right in your browser. The ads are switched off, so the list and the speed graph have the room to themselves.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-linkgrabber.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-linkgrabber-light.png" alt="The LinkGrabber with fourteen checked links in five packages, and filters for file types and hosters on the right" width="100%"></picture><br>
+  The LinkGrabber checks every link and puts them into packages before anything loads.
+</p>
 
-<br>
+<br><br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-linkgrabber.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-linkgrabber-light.png" alt="The LinkGrabber with fourteen checked links in five packages, and filters for file types and hosters on the right" width="100%"></picture></p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-settings.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-settings-light.png" alt="The General settings of JDownloader in dark mode with the download folder and the limits for simultaneous downloads" width="100%"></picture><br>
+  The dark look and your accent colour reach every settings page too.
+</p>
 
-### Paste the links, it sorts them
+<br><br>
 
-The LinkGrabber checks every link and puts them into packages before anything loads. You decide what goes into the download list.
-
-<br>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-settings.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-settings-light.png" alt="The General settings of JDownloader in dark mode with the download folder and the limits for simultaneous downloads" width="100%"></picture></p>
-
-### Dark down to the settings
-
-The dark look and your accent colour reach every settings page too.
-
-<br>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-light.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-light-light.png" alt="The User Interface settings in the light look with the Appearance menu open, listing JD Highlighter and JD Plain in dark and light" width="100%"></picture></p>
-
-### Also in light
-
-Pick JD Highlighter Light under Settings, User Interface. The plain looks are in the same menu.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-light.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/screenshots/jdownloader-light-light.png" alt="The User Interface settings in the light look with the Appearance menu open, listing JD Highlighter and JD Plain in dark and light" width="100%"></picture><br>
+  Pick JD Highlighter Light under Settings, User Interface.
+</p>
 
 <br>
 
