@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.29@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 #
-# JDownloader 2 for Unraid on the LinuxServer Selkies base image.
+# JDownloader 2 on the LinuxServer Selkies base image.
 # https://github.com/junkerderprovinz/jdownloader
 # AGPL-3.0-only for this wrapper; JDownloader 2 has its own licence.
 
@@ -37,7 +37,7 @@ FROM ghcr.io/linuxserver/baseimage-selkies:${BASE_TAG}
 
 LABEL maintainer="junkerderprovinz"
 LABEL org.opencontainers.image.title="jdownloader"
-LABEL org.opencontainers.image.description="JDownloader 2 für Unraid: schlanke, moderne Dark-Mode-GUI (komplettes monochromes Carbon #161616, nicht nur die Menüleiste) auf Selkies, Multi-Language"
+LABEL org.opencontainers.image.description="JDownloader 2 in your browser via Selkies, with a complete dark theme and no ads"
 LABEL org.opencontainers.image.source="https://github.com/junkerderprovinz/jdownloader"
 LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 LABEL org.opencontainers.image.vendor="junkerderprovinz"

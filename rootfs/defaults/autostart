@@ -605,7 +605,7 @@ heal_restart() {
                 *) _sub="Modern UI · Selkies · Java 21" ;;
             esac
             /usr/local/bin/print-banner.sh \
-                "JDownloader for Unraid" \
+                "JDownloader" \
                 "${_sub}" \
                 >&2 2>/dev/null || true
             # Plain ANSI SGR codes rather than tput, since a minimal container has no

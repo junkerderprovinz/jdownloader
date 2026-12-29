@@ -304,7 +304,7 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ vars.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}
-          short-description: "JDownloader 2 in your browser for Unraid (Selkies), monochrome Carbon dark theme."
+          short-description: "JDownloader 2 in your browser via Selkies, with a complete dark theme and no ads"
           enable-url-completion: true
 
       - name: Image digest

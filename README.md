@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/jdownloader-banner-dark.png?v=002ab1920564">
-    <img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/jdownloader-banner.png?v=00a01f533953" alt="JDownloader 2 for Unraid" width="100%">
+    <img src="https://raw.githubusercontent.com/junkerderprovinz/jdownloader/main/.github/assets/jdownloader-banner.png?v=00a01f533953" alt="JDownloader 2" width="100%">
   </picture>
 </p>
 
@@ -17,7 +17,7 @@
 <br>
 
 <p align="center">
-A modern, plug-and-play Docker image for <b>JDownloader 2</b> on Unraid with a
+A modern, plug-and-play Docker image for <b>JDownloader 2</b> with a
 <b>dark and ad-free UI</b> out of the box: <b>JD&nbsp;Highlighter</b>, a borderless IBM&nbsp;Carbon&nbsp;<code>#161616</code>
 theme with one accent colour you pick yourself, across the <i>entire</i> interface (download list,
 link grabber <b>and</b> settings, not just the menu bar), in a maximised kiosk window. A light
